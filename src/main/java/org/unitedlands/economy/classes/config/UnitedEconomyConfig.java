@@ -26,6 +26,9 @@ public interface UnitedEconomyConfig extends UnitedConfigHandler {
             @UnitedSetting(key = "database", def = "unitedlands")   String database
     ) {}
 
+    @UnitedSetting (key = "notify-players", def = "true") 
+    boolean notifyPlayers();
+
     @UnitedSetting (key = "use-per-world-accounts", def = "false") 
     boolean userPerWorldAccounts();
 
@@ -38,6 +41,7 @@ public interface UnitedEconomyConfig extends UnitedConfigHandler {
     UnitedDynamicSection<CurrencyRecord> currencies();
 
     public record CurrencyRecord(
+        @UnitedSetting(key = "key",        def = "Gold")        String key,
         @UnitedSetting(key = "symbol",     def = "G")           String symbol,
         @UnitedSetting(key = "format",     def = "%,.2fG")      String format,
         @UnitedSetting(key = "singular",   def = "Gold")        String singular,

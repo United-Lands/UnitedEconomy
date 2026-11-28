@@ -17,12 +17,19 @@ import net.milkbowl.vault2.economy.Economy;
 @SuppressWarnings({ "deprecation" })
 public class UnitedEconomy extends JavaPlugin {
 
+    private static UnitedEconomy instance;
+    public static UnitedEconomy instance() {
+        return instance;
+    }
+
     DatabaseManager databaseManager;
     BankAccountManager bankAccountManager;
 
     @Override
     public void onEnable() {
 
+        instance = this;
+        
         LoggerFactory.setLogBackendFactory(new NullLogBackend.NullLogBackendFactory());
 
         saveDefaultConfig();

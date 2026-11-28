@@ -1,6 +1,5 @@
 package org.unitedlands.economy.commands.handlers;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -8,7 +7,6 @@ import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.unitedlands.annotations.UnitedSubCommand;
-import org.unitedlands.economy.classes.config.UnitedEconomyConfig;
 import org.unitedlands.economy.commands.CmdMoney;
 import org.unitedlands.economy.managers.BankAccountManager;
 import org.unitedlands.registrars.command.UnitedCommandExecutor;
@@ -27,8 +25,6 @@ public class CmdMoneyBalance implements UnitedCommandExecutor {
         switch (args.length) {
             case 1:
                 return Bukkit.getOnlinePlayers().stream().map(Player::getName).collect(Collectors.toList());
-            case 2:
-                return new ArrayList<String>(UnitedEconomyConfig.get().currencies().keys());
             default:
                 break;
         }
@@ -55,7 +51,8 @@ public class CmdMoneyBalance implements UnitedCommandExecutor {
         United.messenger().send(player, "balance", args[0]);
 
         for (var currencyBalance : balances.entrySet()) {
-            United.messenger().sendRaw(player, currencyBalance.getKey().plural() + ": " + String.format(currencyBalance.getKey().plural(), currencyBalance.getValue()));
+            United.messenger().sendRaw(player, 
+                currencyBalance.getKey().plural() + ": " + String.format(currencyBalance.getKey().format(), currencyBalance.getValue()));
         }
     }
 

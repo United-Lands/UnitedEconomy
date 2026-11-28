@@ -15,7 +15,11 @@ import org.unitedlands.economy.managers.BankAccountManager;
 import org.unitedlands.registrars.command.UnitedCommandExecutor;
 import org.unitedlands.utils.United;
 
-@UnitedSubCommand(parent = CmdMoney.class, name = "set", usage = "/ulm set <account_holder> <amount> [currency]")
+@UnitedSubCommand(
+    parent = CmdMoney.class, 
+    name = "set", 
+    usage = "/ulm set <account_holder> <amount> [currency] [silent]"
+)
 public class CmdMoneySet implements UnitedCommandExecutor {
 
     @Override
@@ -61,12 +65,19 @@ public class CmdMoneySet implements UnitedCommandExecutor {
         }
 
         var newBalance = BankAccountManager.instance().set(targetPlayer.getUniqueId(), targetPlayer.getName(), amount,
-                null, args[2]);
+                null, currency.key());
 
         United.messenger().send(player, "set",
                 args[0],
                 String.format(currency.format(), amount),
                 String.format(currency.format(), newBalance));
+
+        // If general notifications are off and silent flag is not set, notify the player
+        if (!UnitedEconomyConfig.get().notifyPlayers() && !(args[args.length - 1].equals("silent"))) {
+            United.messenger().send(player, "account-set",
+                    String.format(currency.format(), amount),
+                    String.format(currency.format(), newBalance));
+        }
     }
 
 }

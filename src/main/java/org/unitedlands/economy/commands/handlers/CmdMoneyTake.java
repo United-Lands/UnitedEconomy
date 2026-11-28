@@ -18,7 +18,7 @@ import org.unitedlands.utils.United;
 @UnitedSubCommand(
     parent = CmdMoney.class, 
     name = "take", 
-    usage = "/ulm take <account_holder> <amount> [currency]"
+    usage = "/ulm take <account_holder> <amount> [currency] [silent]"
 )
 public class CmdMoneyTake implements UnitedCommandExecutor {
 
@@ -65,12 +65,19 @@ public class CmdMoneyTake implements UnitedCommandExecutor {
         }
 
         var newBalance = BankAccountManager.instance().withdraw(targetPlayer.getUniqueId(), targetPlayer.getName(), amount,
-                null, args[2]);
+                null, currency.key());
 
         United.messenger().send(player, "take",
                 args[0],
                 String.format(currency.format(), amount),
                 String.format(currency.format(), newBalance));
+
+        // If general notifications are off and silent flag is not set, notify the player
+        if (!UnitedEconomyConfig.get().notifyPlayers() && !(args[args.length - 1].equals("silent"))) {
+            United.messenger().send(player, "account-withdraw",
+                    String.format(currency.format(), amount),
+                    String.format(currency.format(), newBalance));
+        }
     }
 
 }

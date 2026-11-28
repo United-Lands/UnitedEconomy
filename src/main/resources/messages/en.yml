@@ -5,7 +5,7 @@ errors:
   wrong-number-format: "<red>{1} is not a number.</red>"
 
 give: "<aqua>{2} given to player {1}. New balance: {3}</aqua>" 
-set: "<aqua>{2} given to player {1}. New balance: {3}</aqua>" 
+set: "<aqua>Account of player {1} set to {2}. New balance: {3}</aqua>" 
 take: "<aqua>{2} taken from player {1}. New balance: {3}</aqua>" 
 balance: "<aqua>{1}'s balance:</aqua>" 
 

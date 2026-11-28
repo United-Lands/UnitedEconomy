@@ -86,6 +86,20 @@ public class BankAccountManager {
         return true;
     }
 
+    public void addBankAccountHolder(BankAccountHolder bankAccountHolder) {
+        bankAccounts.put(bankAccountHolder.getUuid(), bankAccountHolder);
+    }
+
+    public BankAccountHolder getBankAccountHolder(UUID uuid) {
+        return bankAccounts.get(uuid);
+    }
+
+    // Necessary method to correct old and broken CMI UUID <-> name mismatches. Should not be used for anything else.
+    public BankAccountHolder getBankAccountHolder(String name) {
+        return bankAccounts.values().stream().filter(a -> name.equalsIgnoreCase(a.getName())).findFirst().orElse(null);
+    }
+
+
     public BankAccount getOrCreateBankAccount(UUID uuid, String name, String worldName, String currencyKey) {
 
         worldName = validateWorld(worldName);
@@ -126,16 +140,18 @@ public class BankAccountManager {
     }
 
     public BigDecimal getBalance(UUID uuid, String name, String worldName, String currencyKey) {
-        worldName = validateWorld(worldName);
-        var bankAccount = getOrCreateBankAccount(uuid, name, worldName, currencyKey);
+        var bankAccount = findBankAccount(uuid, name, worldName, currencyKey);
+        if (bankAccount == null)
+            return BigDecimal.ZERO;
         return bankAccount.getBalance();
     }
 
     // Has
 
     public boolean has(UUID uuid, String name, BigDecimal amount, String worldName, String currencyKey) {
-        worldName = validateWorld(worldName);
-        var bankAccount = getOrCreateBankAccount(uuid, name, worldName, currencyKey);
+        var bankAccount = findBankAccount(uuid, name, worldName, currencyKey);
+        if (bankAccount == null)
+            return BigDecimal.ZERO.compareTo(amount) >= 0;
         return bankAccount.hasAmount(amount);
     }
 
@@ -221,6 +237,12 @@ public class BankAccountManager {
 
     // Helpers
 
+    private BankAccount findBankAccount(UUID uuid, String name, String worldName, String currencyKey) {
+        if (!bankAccounts.containsKey(uuid))
+            return null;
+        return getOrCreateBankAccountHolder(uuid, name).getAccount(validateWorld(worldName), currencyKey);
+    }
+
     private BankAccountHolder getOrCreateBankAccountHolder(UUID uuid, String name) {
 
         var bankAccountHolder = bankAccounts.get(uuid);
@@ -246,6 +268,10 @@ public class BankAccountManager {
     }
 
     private void sendNotification(UUID uuid, String messageId, BigDecimal amount, BigDecimal balance, String currencyKey) {
+
+        if (!UnitedEconomyConfig.get().notifyPlayers())
+            return;
+        
         var player = Bukkit.getPlayer(uuid);
         if (player != null && player.isOnline()) {
             var currency = UnitedEconomyConfig.get().currencies().get(currencyKey);
@@ -260,7 +286,7 @@ public class BankAccountManager {
 
     private String validateWorld(String world)
     {
-        if (!UnitedEconomyConfig.get().userPerWorldAccounts())
+        if (world == null || !UnitedEconomyConfig.get().userPerWorldAccounts())
             return UnitedEconomyConfig.get().defaultWorldName();
 
         return world;
