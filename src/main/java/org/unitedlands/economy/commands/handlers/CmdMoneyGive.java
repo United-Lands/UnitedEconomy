@@ -43,10 +43,9 @@ public class CmdMoneyGive implements UnitedCommandExecutor {
             return;
         }
 
-        var player = (Player) sender;
         var targetPlayer = Bukkit.getOfflinePlayer(args[0]);
         if (targetPlayer.getLastLogin() == 0) {
-            United.messenger().send(player, "errors.player-not-found", args[0]);
+            United.messenger().send(sender, "errors.player-not-found", args[0]);
             return;
         }
 
@@ -54,28 +53,34 @@ public class CmdMoneyGive implements UnitedCommandExecutor {
         try {
             amount = new BigDecimal(args[1]);
         } catch (Exception ex) {
-            United.messenger().send(player, "errors.wrong-number-format", args[1]);
+            United.messenger().send(sender, "errors.wrong-number-format", args[1]);
             return;
         }
 
-        var currency = BankAccountManager.instance().getDefaultCurrency();
-        if (args.length == 3) {
-            if (UnitedEconomyConfig.get().currencies().has(args[2]))
-                currency = UnitedEconomyConfig.get().currencies().get(args[2]);
+        var silent = args.length > 2 && args[args.length - 1].equals("silent");
+        var currencyKey = UnitedEconomyConfig.get().defaultCurrency();
+        if (args.length > 2 && !args[2].equals("silent")) {
+            if (!UnitedEconomyConfig.get().currencies().has(args[2])) {
+                United.messenger().send(sender, "errors.unknown-currency", args[2]);
+                return;
+            }
+            currencyKey = args[2];
         }
+        var currency = UnitedEconomyConfig.get().currencies().get(currencyKey);
 
         var newBalance = BankAccountManager.instance().deposit(targetPlayer.getUniqueId(), targetPlayer.getName(),
                 amount,
-                null, currency.key());
+                null, currencyKey);
 
-        United.messenger().send(player, "give",
+        United.messenger().send(sender, "give",
                 args[0],
                 String.format(currency.format(), amount),
                 String.format(currency.format(), newBalance));
 
         // If general notifications are off and silent flag is not set, notify the player
-        if (!UnitedEconomyConfig.get().notifyPlayers() && !(args[args.length - 1].equals("silent"))) {
-            United.messenger().send(player, "account-deposit",
+        var onlineTarget = targetPlayer.getPlayer();
+        if (!UnitedEconomyConfig.get().notifyPlayers() && !silent && onlineTarget != null) {
+            United.messenger().send(onlineTarget, "account-deposit",
                     String.format(currency.format(), amount),
                     String.format(currency.format(), newBalance));
         }

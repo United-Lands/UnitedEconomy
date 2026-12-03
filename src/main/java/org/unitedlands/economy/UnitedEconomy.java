@@ -4,7 +4,6 @@ import org.bukkit.plugin.ServicePriority;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.unitedlands.economy.economy.ULEconomy;
 import org.unitedlands.economy.economy.ULEconomyLegacy;
-import org.unitedlands.economy.listeners.ServerEventListener;
 import org.unitedlands.economy.managers.BankAccountManager;
 import org.unitedlands.economy.managers.DatabaseManager;
 import org.unitedlands.economy.utils.EconomyActivityLogger;
@@ -34,6 +33,19 @@ public class UnitedEconomy extends JavaPlugin {
 
         saveDefaultConfig();
 
+        databaseManager = new DatabaseManager(this);
+        if (!databaseManager.initialize()) {
+            United.logger().error("Database initialization failed, disabling UnitedEconomy.");
+            getServer().getPluginManager().disablePlugin(this);
+            return;
+        }
+
+        EconomyActivityLogger.init(getDataFolder().toPath().resolve("logs"));
+        EconomyActivityLogger.log("Plugin enabled.");
+
+        bankAccountManager = new BankAccountManager();
+        bankAccountManager.loadDataFromDatabase();
+
         getServer().getServicesManager().register(
                 Economy.class,
                 new ULEconomy(),
@@ -48,22 +60,14 @@ public class UnitedEconomy extends JavaPlugin {
 
         United.logger().info("UnitedLandsEconomy registered with VaultUnlocked");
 
-        databaseManager = new DatabaseManager(this);
-        databaseManager.initialize();
-
-        bankAccountManager = new BankAccountManager();
-
-        EconomyActivityLogger.init(getDataFolder().toPath().resolve("logs"));
-        EconomyActivityLogger.log("Plugin enabled.");
-
-        getServer().getPluginManager().registerEvents(new ServerEventListener(this), this);
-
         United.logger().info("UnitedEconomy initialized.");
     }
 
     public void onDisable() {
         getServer().getServicesManager().unregisterAll(this);
-        DatabaseManager.instance().close();
+        if (databaseManager != null)
+            databaseManager.close();
+        EconomyActivityLogger.shutdown(10);
     }
 
 }

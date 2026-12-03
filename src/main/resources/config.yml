@@ -5,7 +5,7 @@
 ###################################################
 
 # CAUTION! Developer mode will drop all database tables on startup. DO NOT USE IN PRODUCTION.
-developer-mode: true
+developer-mode: false
 
 # Database connection settings.
 mysql:

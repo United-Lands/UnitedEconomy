@@ -39,8 +39,10 @@ public class CmdConvert implements UnitedCommandExecutor {
 
             var lines = Files.readAllLines(file.toPath());
 
-            var counter = 1;
+            var counter = 0;
             for (var line : lines) {
+
+                counter++;
 
                 var split = line.split(";");
                 if (split.length != 3) {
@@ -48,13 +50,19 @@ public class CmdConvert implements UnitedCommandExecutor {
                     continue;
                 }
 
-                var uuid = UUID.fromString(split[0]);
+                UUID uuid;
+                try {
+                    uuid = UUID.fromString(split[0].replace("\"", ""));
+                } catch (IllegalArgumentException ex) {
+                    United.logger().warning("Invalid UUID in line " + counter);
+                    continue;
+                }
                 var username = split[1];
-                username = username.replace("town-", "").replace("nation-", "");
+                username = username.replace("\"", path).replace("town-", "").replace("nation-", "");
 
                 var bal = 0d;
                 try {
-                    bal = Double.parseDouble(split[2].replace(",", "."));
+                    bal = Double.parseDouble(split[2].replace("\"", "").replace(",", "."));
                 } catch (Exception ex) {
                     United.logger().warning("Wrong number format for balance in line " + counter);
                     continue;
@@ -90,8 +98,6 @@ public class CmdConvert implements UnitedCommandExecutor {
                     }
 
                 }
-
-                counter++;
             }
 
             DatabaseManager.instance().getBankAccountHolderService().createAllAsync(accountHoldersToCreate.values())

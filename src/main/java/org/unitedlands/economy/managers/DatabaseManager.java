@@ -2,6 +2,7 @@ package org.unitedlands.economy.managers;
 
 import java.sql.SQLException;
 
+import org.unitedlands.classes.database.BaseDbService;
 import org.unitedlands.economy.UnitedEconomy;
 import org.unitedlands.economy.classes.BankAccount;
 import org.unitedlands.economy.classes.BankAccountHolder;
@@ -37,7 +38,7 @@ public class DatabaseManager {
         this.plugin = plugin;
     }
 
-    public void initialize() {
+    public boolean initialize() {
 
         instance = this;
 
@@ -83,9 +84,11 @@ public class DatabaseManager {
             registerServices();
 
             United.logger().info("DatabaseManager initialized successfully.");
+            return true;
 
-        } catch (SQLException e) {
+        } catch (Exception e) {
             e.printStackTrace();
+            return false;
         }
     }
 
@@ -131,6 +134,8 @@ public class DatabaseManager {
     }
 
     public void close() {
+        if (connectionSource != null)
+            BaseDbService.awaitPendingWrites(connectionSource, 30);
         try {
             if (connectionSource != null) {
                 connectionSource.close();

@@ -4,7 +4,7 @@ import java.math.BigDecimal;
 import java.util.UUID;
 
 import org.unitedlands.economy.classes.config.UnitedEconomyConfig;
-import org.unitedlands.economy.classes.db.Identifiable;
+import org.unitedlands.classes.database.Identifiable;
 import org.unitedlands.libs.ormlite.field.DatabaseField;
 
 public class BankAccount implements Identifiable {

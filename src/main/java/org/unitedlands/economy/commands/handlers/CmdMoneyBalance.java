@@ -39,19 +39,18 @@ public class CmdMoneyBalance implements UnitedCommandExecutor {
             return;
         }
 
-        var player = (Player) sender;
         var targetPlayer = Bukkit.getOfflinePlayer(args[0]);
         if (targetPlayer.getLastLogin() == 0) {
-            United.messenger().send(player, "errors.player-not-found", args[0]);
+            United.messenger().send(sender, "errors.player-not-found", args[0]);
             return;
         }
 
         var balances = BankAccountManager.instance().getBalances(targetPlayer.getUniqueId(), targetPlayer.getName(), null);
 
-        United.messenger().send(player, "balance", args[0]);
+        United.messenger().send(sender, "balance", args[0]);
 
         for (var currencyBalance : balances.entrySet()) {
-            United.messenger().sendRaw(player, 
+            United.messenger().sendRaw(sender,
                 currencyBalance.getKey().plural() + ": " + String.format(currencyBalance.getKey().format(), currencyBalance.getValue()));
         }
     }

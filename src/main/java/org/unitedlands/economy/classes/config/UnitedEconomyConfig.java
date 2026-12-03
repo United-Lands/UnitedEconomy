@@ -41,7 +41,6 @@ public interface UnitedEconomyConfig extends UnitedConfigHandler {
     UnitedDynamicSection<CurrencyRecord> currencies();
 
     public record CurrencyRecord(
-        @UnitedSetting(key = "key",        def = "Gold")        String key,
         @UnitedSetting(key = "symbol",     def = "G")           String symbol,
         @UnitedSetting(key = "format",     def = "%,.2fG")      String format,
         @UnitedSetting(key = "singular",   def = "Gold")        String singular,

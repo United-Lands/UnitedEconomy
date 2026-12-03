@@ -1,12 +1,12 @@
 package org.unitedlands.economy.classes;
 
-import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
 
 import org.unitedlands.economy.classes.config.UnitedEconomyConfig;
-import org.unitedlands.economy.classes.db.Identifiable;
+import org.unitedlands.classes.database.Identifiable;
 import org.unitedlands.libs.ormlite.field.DatabaseField;
 
 public class BankAccountHolder implements Identifiable {
@@ -45,14 +45,14 @@ public class BankAccountHolder implements Identifiable {
         this.name = ownerName;
     }
 
-    private transient Set<BankAccount> accounts = new HashSet<>();
+    private transient Set<BankAccount> accounts = ConcurrentHashMap.newKeySet();
 
     public void addAccount(BankAccount account) {
         accounts.add(account);
     }
 
     public void removeAccount(BankAccount account) {
-        accounts.add(account);
+        accounts.remove(account);
     }
 
     public Set<BankAccount> getAccounts() {

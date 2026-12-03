@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
 
 import org.bukkit.Bukkit;
@@ -26,7 +27,7 @@ public class BankAccountManager {
         return instance;
     }
 
-    private Map<UUID, BankAccountHolder> bankAccounts = new HashMap<>();
+    private Map<UUID, BankAccountHolder> bankAccounts = new ConcurrentHashMap<>();
 
     public BankAccountManager() {
         instance = this;
@@ -221,7 +222,7 @@ public class BankAccountManager {
     // Delete
 
     public boolean remove(UUID uuid) {
-        var accountHolder = getOrCreateBankAccountHolder(uuid, null);
+        var accountHolder = bankAccounts.remove(uuid);
         if (accountHolder == null)
             return true;
 

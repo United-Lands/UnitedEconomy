@@ -32,7 +32,7 @@ public class ULEconomyLegacy implements Economy {
 
     @Override
     public String currencyNameSingular() {
-        return BankAccountManager.instance().getDefaultCurrency().plural();
+        return BankAccountManager.instance().getDefaultCurrency().singular();
     }
 
     @Override
@@ -112,7 +112,7 @@ public class ULEconomyLegacy implements Economy {
             return new EconomyResponse(0d, 0d, ResponseType.FAILURE, "Player " + player + " not found.");
         }
         var newBalance = BankAccountManager.instance().deposit(player.getUniqueId(), player.getName(),
-                new BigDecimal(amount), null, null);
+                BigDecimal.valueOf(amount), null, null);
         return new EconomyResponse(amount, newBalance.doubleValue(), ResponseType.SUCCESS, null);
     }
 
@@ -128,7 +128,7 @@ public class ULEconomyLegacy implements Economy {
             return new EconomyResponse(0d, 0d, ResponseType.FAILURE, "Player " + player + " not found.");
         }
         var newBalance = BankAccountManager.instance().deposit(player.getUniqueId(), player.getName(),
-                new BigDecimal(amount), worldName, null);
+                BigDecimal.valueOf(amount), worldName, null);
         return new EconomyResponse(amount, newBalance.doubleValue(), ResponseType.SUCCESS, null);
     }
 
@@ -206,7 +206,7 @@ public class ULEconomyLegacy implements Economy {
             return new EconomyResponse(0d, 0d, ResponseType.FAILURE, "Player " + player + " not found.");
         }
         var newBalance = BankAccountManager.instance().withdraw(player.getUniqueId(), player.getName(),
-                new BigDecimal(amount), null, null);
+                BigDecimal.valueOf(amount), null, null);
         return new EconomyResponse(amount, newBalance.doubleValue(), ResponseType.SUCCESS, null);
     }
 
@@ -222,7 +222,7 @@ public class ULEconomyLegacy implements Economy {
             return new EconomyResponse(0d, 0d, ResponseType.FAILURE, "Player " + player + " not found.");
         }
         var newBalance = BankAccountManager.instance().withdraw(player.getUniqueId(), player.getName(),
-                new BigDecimal(amount), worldName, null);
+                BigDecimal.valueOf(amount), worldName, null);
         return new EconomyResponse(amount, newBalance.doubleValue(), ResponseType.SUCCESS, null);
     }
 
