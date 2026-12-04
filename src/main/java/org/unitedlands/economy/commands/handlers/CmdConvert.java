@@ -68,9 +68,6 @@ public class CmdConvert implements UnitedCommandExecutor {
                     continue;
                 }
 
-                if (bal == 0d)
-                    continue;
-
                 var existingAccountHolder = BankAccountManager.instance().getBankAccountHolder(uuid);
                 if (existingAccountHolder == null) {
                     var accountHolder = new BankAccountHolder(uuid, username);
