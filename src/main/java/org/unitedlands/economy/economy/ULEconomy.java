@@ -79,22 +79,19 @@ public class ULEconomy implements Economy {
     @Override
     public @NotNull EconomyResponse deposit(@NotNull final String pluginName, @NotNull final UUID accountID,
             @NotNull final BigDecimal amount) {
-        var newBalance = BankAccountManager.instance().deposit(accountID, null, amount, null, null);
-        return new EconomyResponse(amount, newBalance, ResponseType.SUCCESS, null);
+        return depositChecked(accountID, null, null, amount);
     }
 
     @Override
     public @NotNull EconomyResponse deposit(@NotNull final String pluginName, @NotNull final UUID accountID,
             @NotNull final String worldName, @NotNull final BigDecimal amount) {
-        var newBalance = BankAccountManager.instance().deposit(accountID, null, amount, worldName, null);
-        return new EconomyResponse(amount, newBalance, ResponseType.SUCCESS, null);
+        return depositChecked(accountID, worldName, null, amount);
     }
 
     @Override
     public @NotNull EconomyResponse deposit(@NotNull final String pluginName, @NotNull final UUID accountID,
             @NotNull final String worldName, @NotNull final String currency, @NotNull final BigDecimal amount) {
-        var newBalance = BankAccountManager.instance().deposit(accountID, null, amount, worldName, currency);
-        return new EconomyResponse(amount, newBalance, ResponseType.SUCCESS, null);
+        return depositChecked(accountID, worldName, currency, amount);
     }
 
     @Override
@@ -254,22 +251,48 @@ public class ULEconomy implements Economy {
     @Override
     public @NotNull EconomyResponse withdraw(@NotNull final String pluginName, @NotNull final UUID accountID,
             @NotNull final BigDecimal amount) {
-        var newBalance = BankAccountManager.instance().withdraw(accountID, null, amount, null, null);
-        return new EconomyResponse(amount, newBalance, ResponseType.SUCCESS, null);
+        return withdrawChecked(pluginName, accountID, null, null, amount);
     }
 
     @Override
     public @NotNull EconomyResponse withdraw(@NotNull final String pluginName, @NotNull final UUID accountID,
             @NotNull final String worldName, @NotNull final BigDecimal amount) {
-        var newBalance = BankAccountManager.instance().withdraw(accountID, null, amount, worldName, null);
-        return new EconomyResponse(amount, newBalance, ResponseType.SUCCESS, null);
+        return withdrawChecked(pluginName, accountID, worldName, null, amount);
     }
 
     @Override
     public @NotNull EconomyResponse withdraw(@NotNull final String pluginName, @NotNull final UUID accountID,
             @NotNull final String worldName, @NotNull final String currency, @NotNull final BigDecimal amount) {
-        var newBalance = BankAccountManager.instance().withdraw(accountID, null, amount, worldName, currency);
+        return withdrawChecked(pluginName, accountID, worldName, currency, amount);
+    }
+
+    private EconomyResponse depositChecked(UUID accountID, String worldName, String currency, BigDecimal amount) {
+        var manager = BankAccountManager.instance();
+        if (amount.signum() < 0)
+            return new EconomyResponse(BigDecimal.ZERO, manager.getBalance(accountID, null, worldName, currency),
+                    ResponseType.FAILURE, "Cannot deposit negative amounts.");
+        var newBalance = manager.deposit(accountID, null, amount, worldName, currency);
         return new EconomyResponse(amount, newBalance, ResponseType.SUCCESS, null);
+    }
+
+    private EconomyResponse withdrawChecked(String pluginName, UUID accountID, String worldName, String currency,
+            BigDecimal amount) {
+        var manager = BankAccountManager.instance();
+        if (amount.signum() < 0)
+            return new EconomyResponse(BigDecimal.ZERO, manager.getBalance(accountID, null, worldName, currency),
+                    ResponseType.FAILURE, "Cannot withdraw negative amounts.");
+        var newBalance = allowsOverdraft(pluginName)
+                ? manager.withdraw(accountID, null, amount, worldName, currency)
+                : manager.tryWithdraw(accountID, null, amount, worldName, currency);
+        if (newBalance == null)
+            return new EconomyResponse(BigDecimal.ZERO, manager.getBalance(accountID, null, worldName, currency),
+                    ResponseType.FAILURE, "Insufficient funds.");
+        return new EconomyResponse(amount, newBalance, ResponseType.SUCCESS, null);
+    }
+
+    private boolean allowsOverdraft(String pluginName) {
+        return pluginName != null
+                && UnitedEconomyConfig.get().allowOverdraft().stream().anyMatch(pluginName::equalsIgnoreCase);
     }
 
     // #region Shared accounts - unsupported

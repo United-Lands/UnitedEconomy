@@ -72,7 +72,9 @@ public class ULEconomyLegacy implements Economy {
 
     @Override
     public boolean createPlayerAccount(String playerName) {
-        var player = Bukkit.getOfflinePlayer(playerName);
+        var player = Bukkit.getOfflinePlayerIfCached(playerName);
+        if (player == null)
+            return false;
         return createPlayerAccount(player);
     }
 
@@ -87,7 +89,9 @@ public class ULEconomyLegacy implements Economy {
 
     @Override
     public boolean createPlayerAccount(String playerName, String worldName) {
-        var player = Bukkit.getOfflinePlayer(playerName);
+        var player = Bukkit.getOfflinePlayerIfCached(playerName);
+        if (player == null)
+            return false;
         return createPlayerAccount(player, worldName);
     }
 
@@ -102,7 +106,9 @@ public class ULEconomyLegacy implements Economy {
 
     @Override
     public EconomyResponse depositPlayer(String playerName, double amount) {
-        var player = Bukkit.getOfflinePlayer(playerName);
+        var player = Bukkit.getOfflinePlayerIfCached(playerName);
+        if (player == null)
+            return playerNotFound(playerName);
         return depositPlayer(player, amount);
     }
 
@@ -111,6 +117,8 @@ public class ULEconomyLegacy implements Economy {
         if (player.getLastLogin() == 0) {
             return new EconomyResponse(0d, 0d, ResponseType.FAILURE, "Player " + player + " not found.");
         }
+        if (amount < 0)
+            return new EconomyResponse(0d, getBalance(player, null), ResponseType.FAILURE, "Cannot deposit negative amounts.");
         var newBalance = BankAccountManager.instance().deposit(player.getUniqueId(), player.getName(),
                 BigDecimal.valueOf(amount), null, null);
         return new EconomyResponse(amount, newBalance.doubleValue(), ResponseType.SUCCESS, null);
@@ -118,7 +126,9 @@ public class ULEconomyLegacy implements Economy {
 
     @Override
     public EconomyResponse depositPlayer(String playerName, String worldName, double amount) {
-        var player = Bukkit.getOfflinePlayer(playerName);
+        var player = Bukkit.getOfflinePlayerIfCached(playerName);
+        if (player == null)
+            return playerNotFound(playerName);
         return depositPlayer(player, worldName, amount);
     }
 
@@ -127,6 +137,8 @@ public class ULEconomyLegacy implements Economy {
         if (player.getLastLogin() == 0) {
             return new EconomyResponse(0d, 0d, ResponseType.FAILURE, "Player " + player + " not found.");
         }
+        if (amount < 0)
+            return new EconomyResponse(0d, getBalance(player, worldName), ResponseType.FAILURE, "Cannot deposit negative amounts.");
         var newBalance = BankAccountManager.instance().deposit(player.getUniqueId(), player.getName(),
                 BigDecimal.valueOf(amount), worldName, null);
         return new EconomyResponse(amount, newBalance.doubleValue(), ResponseType.SUCCESS, null);
@@ -134,7 +146,9 @@ public class ULEconomyLegacy implements Economy {
 
     @Override
     public double getBalance(String playerName) {
-        var player = Bukkit.getOfflinePlayer(playerName);
+        var player = Bukkit.getOfflinePlayerIfCached(playerName);
+        if (player == null)
+            return 0d;
         return getBalance(player);
     }
 
@@ -149,7 +163,9 @@ public class ULEconomyLegacy implements Economy {
 
     @Override
     public double getBalance(String playerName, String worldName) {
-        var player = Bukkit.getOfflinePlayer(playerName);
+        var player = Bukkit.getOfflinePlayerIfCached(playerName);
+        if (player == null)
+            return 0d;
         return getBalance(player, worldName);
     }
 
@@ -164,7 +180,9 @@ public class ULEconomyLegacy implements Economy {
 
     @Override
     public boolean has(String playerName, double amount) {
-        var player = Bukkit.getOfflinePlayer(playerName);
+        var player = Bukkit.getOfflinePlayerIfCached(playerName);
+        if (player == null)
+            return false;
         return has(player, amount);
     }
 
@@ -180,7 +198,9 @@ public class ULEconomyLegacy implements Economy {
 
     @Override
     public boolean has(String playerName, String worldName, double amount) {
-        var player = Bukkit.getOfflinePlayer(playerName);
+        var player = Bukkit.getOfflinePlayerIfCached(playerName);
+        if (player == null)
+            return false;
         return has(player, worldName, amount);
     }
 
@@ -196,7 +216,9 @@ public class ULEconomyLegacy implements Economy {
 
     @Override
     public EconomyResponse withdrawPlayer(String playerName, double amount) {
-        var player = Bukkit.getOfflinePlayer(playerName);
+        var player = Bukkit.getOfflinePlayerIfCached(playerName);
+        if (player == null)
+            return playerNotFound(playerName);
         return withdrawPlayer(player, amount);
     }
 
@@ -205,14 +227,20 @@ public class ULEconomyLegacy implements Economy {
         if (player.getLastLogin() == 0) {
             return new EconomyResponse(0d, 0d, ResponseType.FAILURE, "Player " + player + " not found.");
         }
-        var newBalance = BankAccountManager.instance().withdraw(player.getUniqueId(), player.getName(),
+        if (amount < 0)
+            return new EconomyResponse(0d, getBalance(player, null), ResponseType.FAILURE, "Cannot withdraw negative amounts.");
+        var newBalance = BankAccountManager.instance().tryWithdraw(player.getUniqueId(), player.getName(),
                 BigDecimal.valueOf(amount), null, null);
+        if (newBalance == null)
+            return new EconomyResponse(0d, getBalance(player, null), ResponseType.FAILURE, "Insufficient funds.");
         return new EconomyResponse(amount, newBalance.doubleValue(), ResponseType.SUCCESS, null);
     }
 
     @Override
     public EconomyResponse withdrawPlayer(String playerName, String worldName, double amount) {
-        var player = Bukkit.getOfflinePlayer(playerName);
+        var player = Bukkit.getOfflinePlayerIfCached(playerName);
+        if (player == null)
+            return playerNotFound(playerName);
         return withdrawPlayer(player, worldName, amount);
     }
 
@@ -221,9 +249,17 @@ public class ULEconomyLegacy implements Economy {
         if (player.getLastLogin() == 0) {
             return new EconomyResponse(0d, 0d, ResponseType.FAILURE, "Player " + player + " not found.");
         }
-        var newBalance = BankAccountManager.instance().withdraw(player.getUniqueId(), player.getName(),
+        if (amount < 0)
+            return new EconomyResponse(0d, getBalance(player, worldName), ResponseType.FAILURE, "Cannot withdraw negative amounts.");
+        var newBalance = BankAccountManager.instance().tryWithdraw(player.getUniqueId(), player.getName(),
                 BigDecimal.valueOf(amount), worldName, null);
+        if (newBalance == null)
+            return new EconomyResponse(0d, getBalance(player, worldName), ResponseType.FAILURE, "Insufficient funds.");
         return new EconomyResponse(amount, newBalance.doubleValue(), ResponseType.SUCCESS, null);
+    }
+
+    private EconomyResponse playerNotFound(String playerName) {
+        return new EconomyResponse(0d, 0d, ResponseType.FAILURE, "Player " + playerName + " not found.");
     }
 
     // #region Legacy Banks - Disabled

@@ -22,7 +22,7 @@ public class BankAccount implements Identifiable {
     private String currencyKey;
 
     @DatabaseField(canBeNull = false, columnName = "balance")
-    private BigDecimal balance = new BigDecimal(0);
+    private volatile BigDecimal balance = new BigDecimal(0);
 
     @DatabaseField(canBeNull = false)
     private Long created;
@@ -101,17 +101,24 @@ public class BankAccount implements Identifiable {
         return this.balance.compareTo(amount) >= 0;
     }
 
-    public BigDecimal setAmount(BigDecimal amount) {
+    public synchronized BigDecimal setAmount(BigDecimal amount) {
         this.balance = amount;
         return this.balance;
     }
 
-    public BigDecimal addAmount(BigDecimal amount) {
+    public synchronized BigDecimal addAmount(BigDecimal amount) {
         this.balance = this.balance.add(amount);
         return this.balance;
     }
 
-    public BigDecimal removeAmount(BigDecimal amount) {
+    public synchronized BigDecimal removeAmount(BigDecimal amount) {
+        this.balance = this.balance.subtract(amount);
+        return this.balance;
+    }
+
+    public synchronized BigDecimal tryRemoveAmount(BigDecimal amount) {
+        if (this.balance.compareTo(amount) < 0)
+            return null;
         this.balance = this.balance.subtract(amount);
         return this.balance;
     }

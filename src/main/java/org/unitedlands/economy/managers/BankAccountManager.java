@@ -107,17 +107,18 @@ public class BankAccountManager {
 
         var bankAccountHolder = getOrCreateBankAccountHolder(uuid, name);
 
-        var bankAccount = bankAccountHolder.getAccount(worldName, currencyKey);
-        if (bankAccount == null) {
-            bankAccount = new BankAccount(uuid, worldName, currencyKey);
-            bankAccountHolder.addAccount(bankAccount);
+        synchronized (bankAccountHolder) {
+            var bankAccount = bankAccountHolder.getAccount(worldName, currencyKey);
+            if (bankAccount == null) {
+                bankAccount = new BankAccount(uuid, worldName, currencyKey);
+                bankAccountHolder.addAccount(bankAccount);
 
-            EconomyActivityLogger.log("Bank account created for UUID " + uuid.toString() + "(name: " + name + ")");
+                EconomyActivityLogger.log("Bank account created for UUID " + uuid.toString() + "(name: " + name + ")");
 
-            DatabaseManager.instance().getBankAccountService().createAsync(bankAccount);
+                DatabaseManager.instance().getBankAccountService().createAsync(bankAccount);
+            }
+            return bankAccount;
         }
-
-        return bankAccount;
     }
 
     public String getAccountHolderName(UUID uuid) {
@@ -180,6 +181,15 @@ public class BankAccountManager {
     // Withdraw
 
     public BigDecimal withdraw(UUID uuid, String name, BigDecimal amount, String worldName, String currencyKey) {
+        return withdraw(uuid, name, amount, worldName, currencyKey, true);
+    }
+
+    public BigDecimal tryWithdraw(UUID uuid, String name, BigDecimal amount, String worldName, String currencyKey) {
+        return withdraw(uuid, name, amount, worldName, currencyKey, false);
+    }
+
+    private BigDecimal withdraw(UUID uuid, String name, BigDecimal amount, String worldName, String currencyKey,
+            boolean allowOverdraft) {
 
         worldName = validateWorld(worldName);
 
@@ -187,7 +197,9 @@ public class BankAccountManager {
             currencyKey = UnitedEconomyConfig.get().defaultCurrency();
 
         var bankAccount = getOrCreateBankAccount(uuid, name, worldName, currencyKey);
-        var newBalance = bankAccount.removeAmount(amount);
+        var newBalance = allowOverdraft ? bankAccount.removeAmount(amount) : bankAccount.tryRemoveAmount(amount);
+        if (newBalance == null)
+            return null;
 
         EconomyActivityLogger.log(uuid.toString() + " (" + name + ") LOST " + String.format(LOG_NUMBER_FORMAT, amount)
                 + " " + currencyKey + " (--> " + String.format(LOG_NUMBER_FORMAT, newBalance) + " " + currencyKey + ")");
@@ -248,11 +260,16 @@ public class BankAccountManager {
 
         var bankAccountHolder = bankAccounts.get(uuid);
         if (bankAccountHolder == null) {
-            bankAccountHolder = new BankAccountHolder(uuid, name);
-            bankAccounts.put(uuid, bankAccountHolder);
+            var created = new BankAccountHolder(uuid, name);
+            var existing = bankAccounts.putIfAbsent(uuid, created);
+            if (existing != null) {
+                bankAccountHolder = existing;
+            } else {
+                bankAccountHolder = created;
 
-            EconomyActivityLogger.log("Account holder created for UUID " + uuid.toString() + "(name: " + name + ")");
-            DatabaseManager.instance().getBankAccountHolderService().createAsync(bankAccountHolder);
+                EconomyActivityLogger.log("Account holder created for UUID " + uuid.toString() + "(name: " + name + ")");
+                DatabaseManager.instance().getBankAccountHolderService().createAsync(bankAccountHolder);
+            }
         }
 
         // Refresh names to keep them in sync with player data

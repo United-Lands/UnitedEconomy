@@ -1,5 +1,7 @@
 package org.unitedlands.economy.classes.config;
 
+import java.util.List;
+
 import org.unitedlands.annotations.UnitedConfig;
 import org.unitedlands.annotations.UnitedSection;
 import org.unitedlands.annotations.UnitedSetting;
@@ -31,6 +33,9 @@ public interface UnitedEconomyConfig extends UnitedConfigHandler {
 
     @UnitedSetting (key = "use-per-world-accounts", def = "false") 
     boolean userPerWorldAccounts();
+
+    @UnitedSetting (key = "allow-overdraft")
+    List<String> allowOverdraft();
 
     @UnitedSetting (key = "default-world-name", def = "default") 
     String defaultWorldName();
