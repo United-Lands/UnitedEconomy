@@ -3,6 +3,8 @@ reload: "<dark_green>Plugin reloaded.</dark_green>"
 errors:
   player-not-found: "<red>Could not find player {1}.</red>"
   wrong-number-format: "<red>{1} is not a number.</red>"
+  invalid-amount: "<red>{1} is not a valid amount. Use at most 2 decimal places and no more than {2}.</red>"
+  amount-not-positive: "<red>The amount must be greater than 0.</red>"
   unknown-currency: "<red>Unknown currency {1}.</red>"
 
 give: "<aqua>{2} given to player {1}. New balance: {3}</aqua>" 

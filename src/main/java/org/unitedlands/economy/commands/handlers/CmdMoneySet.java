@@ -1,6 +1,5 @@
 package org.unitedlands.economy.commands.handlers;
 
-import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -14,6 +13,7 @@ import org.unitedlands.economy.commands.CmdMoney;
 import org.unitedlands.economy.managers.BankAccountManager;
 import org.unitedlands.registrars.command.UnitedCommandExecutor;
 import org.unitedlands.utils.United;
+import org.unitedlands.utils.UnitedEconomy;
 
 @UnitedSubCommand(
     parent = CmdMoney.class, 
@@ -49,11 +49,10 @@ public class CmdMoneySet implements UnitedCommandExecutor {
             return;
         }
 
-        BigDecimal amount = new BigDecimal(0);
-        try {
-            amount = new BigDecimal(args[1]);
-        } catch (Exception ex) {
-            United.messenger().send(sender, "errors.wrong-number-format", args[1]);
+        var amount = United.economy().parseAmount(args[1]);
+        if (amount == null) {
+            United.messenger().send(sender, "errors.invalid-amount", args[1],
+                    UnitedEconomy.MAX_AMOUNT.toPlainString());
             return;
         }
 
