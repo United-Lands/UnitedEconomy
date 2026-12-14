@@ -1,6 +1,7 @@
 package org.unitedlands.economy.managers;
 
 import java.math.BigDecimal;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -35,9 +36,9 @@ public class BankAccountManager {
 
     public void loadDataFromDatabase() {
         CompletableFuture<List<BankAccountHolder>> accountHolderFuture = DatabaseManager.instance()
-                .getBankAccountHolderService().getAllAsync();
+                .getBankAccountHolderService().loadAllAsync();
         CompletableFuture<List<BankAccount>> accountFuture = DatabaseManager.instance().getBankAccountService()
-                .getAllAsync();
+                .loadAllAsync();
 
         try {
             CompletableFuture
@@ -53,6 +54,10 @@ public class BankAccountManager {
     }
 
     private void buildAccounts(List<BankAccountHolder> loadedAccountHolders, List<BankAccount> loadedAccounts) {
+        if (loadedAccountHolders.isEmpty() && !loadedAccounts.isEmpty())
+            throw new IllegalStateException("Loaded " + loadedAccounts.size()
+                    + " accounts but no account holders. Refusing to remove them as abandoned.");
+
         for (var accountHolder : loadedAccountHolders) {
             bankAccounts.put(accountHolder.getUuid(), accountHolder);
         }
@@ -93,6 +98,10 @@ public class BankAccountManager {
 
     public BankAccountHolder getBankAccountHolder(UUID uuid) {
         return bankAccounts.get(uuid);
+    }
+
+    public Collection<BankAccountHolder> getBankAccountHolders() {
+        return List.copyOf(bankAccounts.values());
     }
 
     // Necessary method to correct old and broken CMI UUID <-> name mismatches. Should not be used for anything else.

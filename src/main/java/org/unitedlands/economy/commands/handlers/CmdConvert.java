@@ -58,7 +58,7 @@ public class CmdConvert implements UnitedCommandExecutor {
                     continue;
                 }
                 var username = split[1];
-                username = username.replace("\"", path).replace("town-", "").replace("nation-", "");
+                username = username.replace("\"", "").replace("town-", "").replace("nation-", "");
 
                 var bal = 0d;
                 try {
