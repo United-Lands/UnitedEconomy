@@ -21,7 +21,7 @@ notify-players: false
 use-per-world-accounts: false
 
 allow-overdraft:
-  - UnitedLands
+  - UnitedLands-Debt
 
 default-world-name: default
 default-currency: Gold
